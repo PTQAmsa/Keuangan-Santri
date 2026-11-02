@@ -55,6 +55,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Proxy yang Dipercaya
+    |--------------------------------------------------------------------------
+    |
+    | Header X-Forwarded-* hanya dipercaya bila permintaan datang dari alamat
+    | di daftar ini (pisahkan dengan koma, boleh CIDR), atau "*" untuk satu
+    | proxy yang tersambung langsung seperti tunnel. Kosongkan bila pengunjung
+    | tersambung langsung ke server: batas percobaan login memakai IP
+    | pengunjung, sehingga header palsu tidak boleh dipercaya.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |

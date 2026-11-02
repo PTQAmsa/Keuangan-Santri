@@ -268,6 +268,8 @@ class StudentFinancialCardTest extends TestCase
 
     public function test_portal_dashboard_hides_future_month_arrears_except_wakaf(): void
     {
+        // Data contoh bertanggal Oktober 2026; tanggal dibekukan agar tes tidak bergantung pada bulan berjalan.
+        $this->travelTo('2026-10-29 10:00:00');
         $this->loginAsWali();
 
         $response = $this->get(route('portal.dashboard'));

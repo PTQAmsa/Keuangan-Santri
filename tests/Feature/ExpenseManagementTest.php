@@ -31,6 +31,8 @@ class ExpenseManagementTest extends TestCase
 
     public function test_bendahara_can_view_expenses_page_and_demo_data(): void
     {
+        // Data contoh bertanggal Oktober 2026; tanggal dibekukan agar tes tidak bergantung pada bulan berjalan.
+        $this->travelTo('2026-10-29 10:00:00');
         $bendahara = $this->userWithRole(UserRole::Bendahara);
 
         $response = $this->actingAs($bendahara)->get(route('admin.expenses'));

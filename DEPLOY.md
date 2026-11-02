@@ -13,6 +13,13 @@ sejenisnya) dengan database PostgreSQL di Supabase.
   `.../keuangan/public`. Bila tidak bisa diubah, lihat bagian 7.
 - Akses SSH sangat membantu tetapi tidak wajib. Tanpa SSH, folder `vendor/`
   diunggah dari laptop.
+- **Versi PHP harus sudah ditambal** untuk celah PHP2Shell (CVE-2026-109618 dan
+  CVE-2026-109619, ditambal 21 Oktober 2026): minimal **8.3.36**, **8.4.27**,
+  atau **8.5.12**. Versi di bawah itu rentan, apa pun aplikasinya. Tanyakan ke
+  penyedia hosting bahwa PHP mereka sudah di versi itu (dengan SSH: `php -v`).
+  Minta juga `session.upload_progress.enabled=0` di php.ini server (saran resmi
+  PHP untuk CVE-2026-115560 yang belum punya tambalan). Pengaturan ini harus
+  di php.ini atau konfigurasi server, bukan `.user.ini`.
 
 ## 2. Siapkan Supabase
 
@@ -80,6 +87,12 @@ Salin `.env.production.example` menjadi `.env` di server, lalu isi:
 - `DB_*`: data Supabase dari langkah 2.
 - `QUEUE_CONNECTION=sync` (hosting bersama tidak punya queue worker).
 - `TREASURER_CONTACTS`: nomor WhatsApp bendahara.
+- `TRUSTED_PROXIES`: **biarkan kosong** bila pengunjung tersambung langsung ke
+  server hosting. Bila setelah deploy semua pengunjung tercatat dengan IP yang
+  sama di Log Aktivitas (tanda ada proxy/CDN di depan server), isi dengan
+  alamat proxy itu, dipisah koma. Jangan isi `*` di server: header IP palsu
+  jadi dipercaya dan batas percobaan login (PIN santri, sandi pengurus) bisa
+  dilewati.
 
 Pastikan folder `storage/` dan `bootstrap/cache/` bisa ditulis (izin 755
 biasanya cukup di cPanel karena PHP berjalan sebagai pemilik akun).
@@ -118,6 +131,10 @@ Tambahkan juga di `.env`: `ASSET_URL=https://<domain-anda>`.
 - [ ] Halaman depan terbuka lewat `https://` tanpa peringatan sertifikat
       (aktifkan *AutoSSL / Let's Encrypt* di cPanel).
 - [ ] `https://<domain>/up` menampilkan status OK.
+- [ ] Versi PHP server sudah 8.3.36 / 8.4.27 / 8.5.12 atau lebih baru, dan
+      `session.upload_progress.enabled=0` sudah diminta ke penyedia hosting.
+- [ ] Setelah login, Log Aktivitas mencatat IP Anda sendiri, bukan IP yang
+      sama untuk semua orang (lihat `TRUSTED_PROXIES` di bagian 5).
 - [ ] Login pengurus berhasil; halaman kasir, tagihan, laporan, kas keluar,
       bisyarah terbuka tanpa galat.
 - [ ] Unduh satu kuitansi PDF dan satu laporan PDF.

@@ -97,6 +97,8 @@ class AdminRevisionTest extends TestCase
      */
     public function test_expense_page_has_bisyarah_label_and_sortable_headers(): void
     {
+        // Data contoh bertanggal Oktober 2026; tanggal dibekukan agar tes tidak bergantung pada bulan berjalan.
+        $this->travelTo('2026-10-29 10:00:00');
         $response = $this->actingAs($this->bendahara())->get(route('admin.expenses'));
 
         $response->assertOk();

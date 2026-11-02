@@ -117,6 +117,8 @@ class CashFlowReportTest extends TestCase
      */
     public function test_cash_flow_page_is_available_for_staff_only(): void
     {
+        // Data contoh bertanggal Oktober 2026; tanggal dibekukan agar tes tidak bergantung pada bulan berjalan.
+        $this->travelTo('2026-10-29 10:00:00');
         $this->get(route('admin.reports.cash-flow'))->assertRedirect(route('admin.login'));
 
         $response = $this->actingAs(User::where('email', 'bendahara1@ptqamsa.id')->firstOrFail())
