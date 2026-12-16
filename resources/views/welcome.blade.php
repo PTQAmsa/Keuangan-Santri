@@ -80,9 +80,6 @@
                         <a href="#skema-biaya" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20">
                             <i class="fa-solid fa-list-ol"></i> Lihat Skema Biaya
                         </a>
-                        <a href="{{ route('admin.login') }}" class="inline-flex items-center gap-2 px-2 py-3 text-sm font-medium text-blue-200 transition hover:text-white">
-                            Pengurus / Bendahara? Masuk di sini <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </a>
                     </div>
                 </div>
 
@@ -125,7 +122,7 @@
                                     <i class="fa-solid fa-id-card pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
                                     <input type="text" name="nis" id="nis" required autocomplete="off"
                                            value="{{ old('nis', $demoMode ? 'UJI00001' : '') }}"
-                                           placeholder="Contoh: 2026001"
+                                           placeholder="Contoh: 2627.11.07.26.1.001"
                                            class="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30">
                                 </div>
                             </div>
@@ -156,6 +153,19 @@
                             Lupa PIN? <a href="{{ route('portal.forgot-pin') }}" class="font-semibold text-blue-700 hover:underline">Ajukan reset PIN</a>
                         </p>
                     </div>
+
+                    <!-- Masuk Panel Pengurus (Pengasuh / Bendahara / Admin) -->
+                    <a href="{{ route('admin.login') }}"
+                       class="mt-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-3.5 text-white transition hover:border-white/30 hover:bg-white/20">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/30 text-blue-100">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </span>
+                        <span class="min-w-0 flex-1 leading-tight">
+                            <span class="block text-sm font-bold">Masuk Panel Pengurus</span>
+                            <span class="block text-xs text-blue-200">Untuk Pengasuh, Bendahara &amp; Admin</span>
+                        </span>
+                        <i class="fa-solid fa-arrow-right text-sm text-blue-200"></i>
+                    </a>
                 </div>
             </div>
         </section>
@@ -172,7 +182,7 @@
                         </p>
                         <div class="grid gap-2 sm:grid-cols-2">
                             @foreach([
-                                ['Santri Uji Coba Putra', 'Putra - tanpa nomor WhatsApp, masuk dengan PIN', 'UJI00001', '100001', 'Uji Coba Putra', 'bg-amber-100 text-amber-700'],
+                                ['Achmad Fulan', 'Putra - tanpa nomor WhatsApp, masuk dengan PIN', 'UJI00001', '100001', 'Uji Coba Putra', 'bg-amber-100 text-amber-700'],
                                 ['Santri Uji Coba Putri', 'Putri - tanpa nomor WhatsApp, masuk dengan PIN', 'UJI00002', '100002', 'Uji Coba Putri', 'bg-purple-100 text-purple-700'],
                             ] as [$name, $info, $nis, $pin, $badge, $badgeClass])
                                 <div class="rounded-lg border border-amber-200 bg-white p-3">

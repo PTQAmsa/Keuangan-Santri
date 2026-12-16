@@ -20,6 +20,7 @@ class Payment extends Model
         'payment_method',
         'received_from',
         'notes',
+        'proof_photo_path',
         'recorded_by',
         'voided_at',
         'voided_by',

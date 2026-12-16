@@ -7,6 +7,7 @@ use App\Enums\TransferChannel;
 use App\Models\OtherIncome;
 use App\Services\ActivityLogService;
 use App\Services\BookClosingService;
+use App\Services\TransactionPhotoService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -96,7 +97,7 @@ class OtherIncomeController
         ));
     }
 
-    public function store(Request $request, BookClosingService $bookClosing)
+    public function store(Request $request, BookClosingService $bookClosing, TransactionPhotoService $photos)
     {
         $data = $request->validate([
             'category' => ['required', Rule::enum(IncomeCategory::class)],
@@ -108,6 +109,7 @@ class OtherIncomeController
             'transfer_channel_other' => ['required_if:transfer_channel,'.TransferChannel::Lainnya->value, 'nullable', 'string', 'max:50'],
             'source' => ['required', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'proof_photo' => TransactionPhotoService::rules(),
         ], [
             'category.required' => 'Jenis pemasukan wajib dipilih.',
             'description.required' => 'Uraian pemasukan wajib diisi.',
@@ -119,7 +121,7 @@ class OtherIncomeController
             'transfer_channel.Illuminate\Validation\Rules\Enum' => 'Saluran transfer tidak dikenali.',
             'transfer_channel_other.required_if' => 'Tuliskan nama bank atau dompet digital lainnya.',
             'source.required' => 'Sumber / pemberi wajib diisi.',
-        ], [
+        ] + TransactionPhotoService::messages(), [
             'category' => 'jenis pemasukan',
             'description' => 'uraian',
             'amount' => 'nominal',
@@ -129,6 +131,7 @@ class OtherIncomeController
             'transfer_channel_other' => 'nama saluran lainnya',
             'source' => 'sumber',
             'notes' => 'catatan',
+            'proof_photo' => 'foto bukti',
         ]);
 
         $bookClosing->assertOpen($data['income_date'], 'pemasukan');
@@ -136,12 +139,23 @@ class OtherIncomeController
         $data['transfer_channel'] = $data['payment_method'] === 'transfer'
             ? TransferChannel::resolveName($data['transfer_channel'] ?? null, $data['transfer_channel_other'] ?? null)
             : null;
-        unset($data['transfer_channel_other']);
+        unset($data['transfer_channel_other'], $data['proof_photo']);
+
+        $proofPhotoPath = $request->hasFile('proof_photo')
+            ? $photos->store($request->file('proof_photo'), 'incomes')
+            : null;
+        $data['proof_photo_path'] = $proofPhotoPath;
 
         $data['income_code'] = OtherIncome::generateCode();
         $data['recorded_by'] = auth()->id();
 
-        $income = OtherIncome::create($data);
+        try {
+            $income = OtherIncome::create($data);
+        } catch (\Throwable $exception) {
+            $photos->delete($proofPhotoPath);
+
+            throw $exception;
+        }
 
         ActivityLogService::incomeRecorded($income, auth()->id());
 

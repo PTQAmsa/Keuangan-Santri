@@ -191,6 +191,13 @@
                                     <span class="text-[11px] text-gray-400" title="{{ $pay->void_reason }}">—</span>
                                 @else
                                     <div class="inline-flex items-center space-x-1.5">
+                                        @if($pay->proof_photo_path)
+                                            <a href="{{ route('admin.photos.show', ['type' => 'payment', 'id' => $pay->id]) }}" target="_blank" rel="noopener"
+                                               title="Lihat foto bukti pembayaran"
+                                               class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold border border-sky-200 transition">
+                                                <i class="fa-solid fa-image mr-1"></i> Foto
+                                            </a>
+                                        @endif
                                         <button type="button"
                                                 data-payment="{{ json_encode([
                                                     'id' => $pay->id,

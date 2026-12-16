@@ -16,8 +16,8 @@
 
     function setCollapsed(collapsed) {
         if (!sidebar || !shell) return;
-        sidebar.classList.toggle('w-64', !collapsed);
-        sidebar.classList.toggle('w-20', collapsed);
+        sidebar.classList.toggle('lg:w-64', !collapsed);
+        sidebar.classList.toggle('lg:w-20', collapsed);
         sidebar.classList.toggle('is-collapsed', collapsed);
         document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
         shell.classList.toggle('lg:pl-64', !collapsed);
@@ -39,14 +39,14 @@
 
     function openMobile() {
         if (!sidebar) return;
-        sidebar.classList.remove('-translate-x-full');
+        sidebar.classList.remove('translate-y-full');
         if (backdrop) backdrop.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
     }
 
     function closeMobile() {
         if (!sidebar) return;
-        sidebar.classList.add('-translate-x-full');
+        sidebar.classList.add('translate-y-full');
         if (backdrop) backdrop.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
     }
@@ -55,7 +55,7 @@
         btn.addEventListener('click', function () {
             if (isDesktop()) {
                 setCollapsed(!sidebar.classList.contains('is-collapsed'));
-            } else if (sidebar.classList.contains('-translate-x-full')) {
+            } else if (sidebar.classList.contains('translate-y-full')) {
                 openMobile();
             } else {
                 closeMobile();

@@ -23,10 +23,10 @@
 
 <header class="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-slate-200 bg-white/95 px-3 shadow-sm backdrop-blur sm:gap-3 sm:px-5">
 
-    <!-- Hamburger -->
+    <!-- Ringkas/perluas sidebar (desktop). Di layar kecil menu ada di navbar bawah. -->
     <button type="button" data-sidebar-toggle
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-            aria-label="Buka / tutup menu" aria-controls="app-sidebar">
+            class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:flex"
+            aria-label="Ringkas / perluas menu" aria-controls="app-sidebar">
         <i class="fas fa-bars text-lg"></i>
     </button>
 

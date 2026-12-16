@@ -23,7 +23,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-id-card pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
                         <input type="text" name="nis" id="nis" value="{{ old('nis', $prefillNis ?? ($demoMode ? 'UJI00001' : '')) }}" required
-                            placeholder="Contoh: 2026001"
+                            placeholder="Contoh: 2627.11.07.26.1.001"
                             class="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30">
                     </div>
                 </div>
@@ -60,7 +60,7 @@
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between rounded-lg border border-amber-200 bg-white p-2">
                             <div>
-                                <strong class="text-slate-900">Santri Uji Coba Putra</strong> (masuk dengan PIN)
+                                <strong class="text-slate-900">Achmad Fulan</strong> (masuk dengan PIN)
                                 <span class="block text-[11px] text-slate-500">NIS: <code>UJI00001</code> | PIN: <code>100001</code></span>
                             </div>
                             <span class="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">Uji Coba Putra</span>

@@ -3,7 +3,8 @@
     $isAdmin = (bool) $user?->role?->isAdmin();
     $isViewer = $user?->role === \App\Enums\UserRole::Pengasuh;
 
-    // Menu utama panel. Setiap menu bisa punya submenu (dropdown).
+    // Menu utama panel, diurutkan dari yang paling sering dipakai bendahara.
+    // Setiap menu bisa punya submenu (dropdown).
     // 'match' memakai pola nama route untuk penanda aktif; 'query' memastikan
     // submenu dengan parameter tertentu (mis. ?tambah=1) disorot dengan tepat.
     $menu = [
@@ -28,6 +29,14 @@
                 ['label' => 'Daftar Tagihan', 'icon' => 'fa-list-check', 'url' => route('admin.invoices'), 'match' => ['admin.invoices'], 'query' => []],
                 ['label' => 'Buat Tagihan Baru', 'icon' => 'fa-file-circle-plus', 'url' => route('admin.invoices', ['tambah' => 1]), 'match' => ['admin.invoices'], 'query' => ['tambah' => '1'], 'write' => true],
                 ['label' => 'Terbitkan SPP Bulanan', 'icon' => 'fa-calendar-plus', 'url' => route('admin.dashboard').'#generate-spp', 'match' => [], 'write' => true],
+            ],
+        ],
+        [
+            'label' => 'Data Santri', 'icon' => 'fa-user-graduate',
+            'route' => 'admin.students', 'match' => ['admin.students*'],
+            'children' => [
+                ['label' => 'Daftar Santri', 'icon' => 'fa-users', 'url' => route('admin.students'), 'match' => ['admin.students', 'admin.students.card*'], 'query' => []],
+                ['label' => 'Tambah Santri Baru', 'icon' => 'fa-user-plus', 'url' => route('admin.students', ['tambah' => 1]), 'match' => ['admin.students'], 'query' => ['tambah' => '1'], 'write' => true],
             ],
         ],
         [
@@ -56,14 +65,6 @@
                 ['label' => 'Arus Kas', 'icon' => 'fa-scale-balanced', 'url' => route('admin.reports.cash-flow'), 'match' => ['admin.reports.cash-flow']],
                 ['label' => 'Rekap Tunggakan', 'icon' => 'fa-clock-rotate-left', 'url' => route('admin.reports.arrears'), 'match' => ['admin.reports.arrears*']],
                 ['label' => 'Tutup Buku', 'icon' => 'fa-lock', 'url' => route('admin.reports.closing'), 'match' => ['admin.reports.closing*']],
-            ],
-        ],
-        [
-            'label' => 'Data Santri', 'icon' => 'fa-user-graduate',
-            'route' => 'admin.students', 'match' => ['admin.students*'],
-            'children' => [
-                ['label' => 'Daftar Santri', 'icon' => 'fa-users', 'url' => route('admin.students'), 'match' => ['admin.students', 'admin.students.card*'], 'query' => []],
-                ['label' => 'Tambah Santri Baru', 'icon' => 'fa-user-plus', 'url' => route('admin.students', ['tambah' => 1]), 'match' => ['admin.students'], 'query' => ['tambah' => '1'], 'write' => true],
             ],
         ],
         [
@@ -103,15 +104,21 @@
         : 'text-slate-300 hover:bg-slate-800 hover:text-white';
 @endphp
 
-{{-- Overlay gelap saat sidebar dibuka di layar kecil --}}
-<div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden"></div>
+{{-- Overlay gelap saat menu lengkap dibuka di layar kecil --}}
+<div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden"></div>
 
+{{-- Desktop: sidebar kiri. Layar kecil: lembar menu lengkap yang naik dari bawah (dibuka lewat tombol "Menu" di navbar bawah). --}}
 <aside id="app-sidebar"
-       class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-900 text-slate-100 shadow-2xl transition-[width,transform] duration-200 ease-in-out lg:translate-x-0"
+       class="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] translate-y-full flex-col rounded-t-2xl bg-slate-900 text-slate-100 shadow-2xl transition-[width,transform] duration-200 ease-in-out lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:z-40 lg:max-h-none lg:w-64 lg:translate-y-0 lg:rounded-none"
        aria-label="Navigasi utama">
 
+    <!-- Pegangan lembar menu (layar kecil) -->
+    <div class="flex justify-center pt-2 lg:hidden" aria-hidden="true">
+        <span class="h-1.5 w-10 rounded-full bg-slate-700"></span>
+    </div>
+
     <!-- Brand -->
-    <div class="flex h-16 shrink-0 items-center gap-3 border-b border-slate-800 px-4">
+    <div class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-800 px-4 lg:h-16">
         <img src="{{ asset('images/logo-pesantren.png') }}" alt="Logo PTQ Amsa001" class="h-9 w-9 shrink-0 rounded-full bg-white p-0.5 shadow">
         <div data-sidebar-label class="min-w-0 leading-tight">
             <p class="truncate text-sm font-bold tracking-tight">PTQ Amsa001</p>
@@ -199,7 +206,7 @@
     </nav>
 
     <!-- Kaki sidebar: ringkas/perluas (desktop) -->
-    <div class="shrink-0 border-t border-slate-800 p-3">
+    <div class="shrink-0 border-t border-slate-800 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-3">
         <button type="button" data-sidebar-collapse
                 class="hidden w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white lg:flex"
                 title="Ringkas / perluas menu">
@@ -211,3 +218,41 @@
         <p data-sidebar-label class="mt-2 px-3 text-[10px] text-slate-600">&copy; {{ now()->year }} PTQ Amsa001 Gadog</p>
     </div>
 </aside>
+
+@php
+    // Navbar bawah (layar kecil): 4 menu terpenting + tombol "Menu" untuk daftar lengkap.
+    // Pengasuh tidak mencatat kas masuk, jadi slot kasir diganti laporan Arus Kas.
+    $bottomNav = [
+        ['label' => 'Beranda', 'icon' => 'fa-chart-pie', 'url' => route('admin.dashboard'), 'match' => ['admin.dashboard']],
+        $isViewer
+            ? ['label' => 'Arus Kas', 'icon' => 'fa-scale-balanced', 'url' => route('admin.reports.cash-flow'), 'match' => ['admin.reports.*']]
+            : ['label' => 'Kasir', 'icon' => 'fa-cash-register', 'url' => route('admin.cashier'), 'match' => ['admin.cashier*', 'admin.incomes*']],
+        ['label' => 'Tagihan', 'icon' => 'fa-file-invoice-dollar', 'url' => route('admin.invoices'), 'match' => ['admin.invoices*']],
+        ['label' => 'Santri', 'icon' => 'fa-user-graduate', 'url' => route('admin.students'), 'match' => ['admin.students*']],
+    ];
+@endphp
+
+<nav id="bottom-nav" aria-label="Navigasi bawah"
+     class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
+    <ul class="mx-auto grid h-16 max-w-lg grid-cols-5">
+        @foreach($bottomNav as $item)
+            @php $active = request()->routeIs(...$item['match']); @endphp
+            <li>
+                <a href="{{ $item['url'] }}" @if($active) aria-current="page" @endif
+                   class="flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition {{ $active ? 'text-blue-700' : 'text-slate-500 hover:text-slate-900' }}">
+                    <span class="flex h-7 w-12 items-center justify-center rounded-full {{ $active ? 'bg-blue-100' : '' }}">
+                        <i class="fas {{ $item['icon'] }} text-base"></i>
+                    </span>
+                    {{ $item['label'] }}
+                </a>
+            </li>
+        @endforeach
+        <li>
+            <button type="button" data-sidebar-toggle aria-controls="app-sidebar"
+                    class="flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 transition hover:text-slate-900">
+                <span class="flex h-7 w-12 items-center justify-center rounded-full"><i class="fas fa-bars text-base"></i></span>
+                Menu
+            </button>
+        </li>
+    </ul>
+</nav>

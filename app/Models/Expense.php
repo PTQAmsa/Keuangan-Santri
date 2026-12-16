@@ -24,6 +24,7 @@ class Expense extends Model
         'transfer_channel',
         'recipient',
         'notes',
+        'proof_photo_path',
         'recorded_by',
         'voided_at',
         'voided_by',

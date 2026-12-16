@@ -32,7 +32,8 @@ class AdminRevisionTest extends TestCase
     }
 
     /**
-     * Navigasi utama: Data Santri ada di kanan Laporan, halaman tagihan hanya
+     * Navigasi utama urut dari yang terpenting (Tagihan, lalu Data Santri, baru Laporan),
+     * halaman tagihan hanya
      * punya satu tombol aksi, dan teks deskripsi sudah diperbarui.
      */
     public function test_admin_navigation_and_invoice_page_actions_are_tidy(): void
@@ -40,7 +41,8 @@ class AdminRevisionTest extends TestCase
         $response = $this->actingAs($this->admin())->get(route('admin.invoices'));
 
         $response->assertOk();
-        $response->assertSeeInOrder(['Laporan', 'Data Santri'], false);
+        $response->assertSeeInOrder(['Kas Masuk', 'Tagihan Santri', 'Data Santri', 'Riwayat Transaksi', 'Kas Keluar', 'Laporan Keuangan'], false);
+        $response->assertSee('id="bottom-nav"', false);
         $response->assertSee('Terbitkan Tagihan Baru');
         $response->assertSee('Iuran Kondisional)', false);
         $response->assertDontSee('Iuran Kondisional/Rihlah', false);

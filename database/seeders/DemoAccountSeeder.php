@@ -25,7 +25,7 @@ class DemoAccountSeeder extends Seeder
      * @var array<int, array{nis: string, pin: string, nama: string, group: string, kelas: string}>
      */
     public const ACCOUNTS = [
-        ['nis' => 'UJI00001', 'pin' => '100001', 'nama' => 'Santri Uji Coba Putra', 'group' => 'putra', 'kelas' => 'Uji Coba'],
+        ['nis' => 'UJI00001', 'pin' => '100001', 'nama' => 'Achmad Fulan', 'group' => 'putra', 'kelas' => 'Uji Coba'],
         ['nis' => 'UJI00002', 'pin' => '100002', 'nama' => 'Santri Uji Coba Putri', 'group' => 'putri', 'kelas' => 'Uji Coba'],
     ];
 

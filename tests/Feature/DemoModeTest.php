@@ -64,7 +64,7 @@ class DemoModeTest extends TestCase
 
         $this->get(route('portal.dashboard'))
             ->assertOk()
-            ->assertSee('Santri Uji Coba Putra')
+            ->assertSee('Achmad Fulan')
             ->assertSee('Uji Coba');
 
         // Akun uji coba tidak ikut terhapus saat data riil menggantikan dummy.

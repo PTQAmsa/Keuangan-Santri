@@ -24,6 +24,7 @@ class OtherIncome extends Model
         'transfer_channel',
         'source',
         'notes',
+        'proof_photo_path',
         'recorded_by',
         'voided_at',
         'voided_by',

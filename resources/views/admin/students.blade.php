@@ -270,7 +270,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div>
                         <label class="block font-semibold text-gray-600 mb-1">NIS <span class="text-rose-500">*</span></label>
-                        <input type="text" name="nis" value="{{ old('nis') }}" required placeholder="202601009"
+                        <input type="text" name="nis" value="{{ old('nis') }}" required placeholder="2627.11.07.26.1.001"
                                class="w-full text-xs rounded-xl border-gray-300 py-2 px-3 focus:ring-brand-800">
                     </div>
                     <div>

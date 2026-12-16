@@ -48,7 +48,7 @@ class ReceiptService
     /**
      * Catat pembayaran dan terbitkan kuitansi digital
      */
-    public function recordPayment(Invoice $invoice, float $amountPaid, string $method, ?string $notes = null, ?int $adminId = null, ?string $receivedFrom = null): Payment
+    public function recordPayment(Invoice $invoice, float $amountPaid, string $method, ?string $notes = null, ?int $adminId = null, ?string $receivedFrom = null, ?string $proofPhotoPath = null): Payment
     {
         // 1. Generate payment code & receipt number
         $monthYear = now()->format('Ym');
@@ -66,6 +66,7 @@ class ReceiptService
             'payment_method' => $method,
             'received_from' => $receivedFrom,
             'notes' => $notes,
+            'proof_photo_path' => $proofPhotoPath,
             'recorded_by' => $adminId,
         ]);
 

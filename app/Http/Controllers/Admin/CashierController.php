@@ -12,6 +12,7 @@ use App\Services\BookClosingService;
 use App\Services\InvoiceNumberService;
 use App\Services\ReceiptService;
 use App\Services\StudentFinancialCardService;
+use App\Services\TransactionPhotoService;
 use App\Services\WhatsAppService;
 use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -130,7 +131,7 @@ class CashierController
     /**
      * Simpan Pembayaran Kasir
      */
-    public function storePayment(Request $request, ReceiptService $receiptService, WhatsAppService $waService, BookClosingService $bookClosing)
+    public function storePayment(Request $request, ReceiptService $receiptService, WhatsAppService $waService, BookClosingService $bookClosing, TransactionPhotoService $photos)
     {
         $request->validate([
             'invoice_id' => 'required|exists:invoices,id',
@@ -138,7 +139,8 @@ class CashierController
             'payment_method' => 'required|in:cash,transfer',
             'received_from' => 'required|string|max:150',
             'notes' => 'nullable|string|max:255',
-        ]);
+            'proof_photo' => TransactionPhotoService::rules(),
+        ], TransactionPhotoService::messages());
 
         // Pembayaran selalu bertanggal hari ini; tolak bila bulan ini sudah ditutup.
         $bookClosing->assertOpen(now(), 'pembayaran');
@@ -149,14 +151,25 @@ class CashierController
             return back()->withErrors(['amount_paid' => 'Nominal bayar melebihi sisa tagihan (Rp '.number_format($invoice->remaining_amount, 0, ',', '.').').'])->withInput();
         }
 
-        $payment = $receiptService->recordPayment(
-            invoice: $invoice,
-            amountPaid: (float) $request->amount_paid,
-            method: $request->payment_method,
-            notes: $request->notes,
-            adminId: auth()->id(),
-            receivedFrom: $request->received_from,
-        );
+        $proofPhotoPath = $request->hasFile('proof_photo')
+            ? $photos->store($request->file('proof_photo'), 'payments')
+            : null;
+
+        try {
+            $payment = $receiptService->recordPayment(
+                invoice: $invoice,
+                amountPaid: (float) $request->amount_paid,
+                method: $request->payment_method,
+                notes: $request->notes,
+                adminId: auth()->id(),
+                receivedFrom: $request->received_from,
+                proofPhotoPath: $proofPhotoPath,
+            );
+        } catch (\Throwable $exception) {
+            $photos->delete($proofPhotoPath);
+
+            throw $exception;
+        }
 
         $waMessage = $waService->formatPaymentSuccessMessage($payment);
         $encodedWa = urlencode($waMessage);

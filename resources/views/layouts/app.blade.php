@@ -53,6 +53,8 @@
             .sidebar-collapsed #app-sidebar [data-sidebar-label] { display: none; }
             .sidebar-collapsed #app-sidebar [data-submenu-list] { display: none; }
             @media (min-width: 1024px) { .sidebar-collapsed #app-shell { padding-left: 5rem; } }
+            /* Tombol kembali ke atas tidak menutupi navbar bawah di layar kecil. */
+            @media (max-width: 1023.98px) { #back-to-top { bottom: calc(5rem + env(safe-area-inset-bottom)); } }
 
             /* Mode lihat-saja (Pengasuh): sembunyikan tombol yang mengubah data.
                Form GET (filter/pencarian) dan form yang ditandai data-allow-readonly tetap aktif. */
@@ -71,7 +73,7 @@
     @include('layouts.partials.sidebar')
 
     <!-- Area konten: bergeser mengikuti lebar sidebar di desktop -->
-    <div id="app-shell" class="flex min-h-screen flex-col transition-[padding] duration-200 lg:pl-64">
+    <div id="app-shell" class="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] transition-[padding] duration-200 lg:pb-0 lg:pl-64">
 
         @include('layouts.partials.header')
 

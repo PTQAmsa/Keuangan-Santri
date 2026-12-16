@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TransactionController;
+use App\Http\Controllers\Admin\TransactionPhotoController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Middleware\EnsurePortalPinIsChanged;
@@ -70,6 +71,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Pencarian cepat dari kotak cari di header (santri, kuitansi, guru).
         Route::get('/cari', QuickSearchController::class)->name('search');
+
+        // Foto bukti transaksi (pembayaran, pemasukan lainnya, pengeluaran).
+        Route::get('/foto/{type}/{id}', [TransactionPhotoController::class, 'show'])->name('photos.show');
 
         // Modul Laporan Keuangan & Rekap Kas
         Route::prefix('laporan')->name('reports.')->group(function () {

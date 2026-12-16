@@ -107,7 +107,7 @@
             </h2>
             <p class="text-xs text-gray-500 mt-0.5">Isi data pengeluaran operasional dengan lengkap agar laporan kas tetap akurat.</p>
         </div>
-        <form action="{{ route('admin.expenses.store') }}" method="POST" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <form action="{{ route('admin.expenses.store') }}" method="POST" enctype="multipart/form-data" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             @csrf
             <div>
                 <label for="expense_date" class="block text-xs font-semibold text-gray-700 mb-1">Tanggal <span class="text-rose-500">*</span></label>
@@ -152,7 +152,13 @@
                 <label for="notes" class="block text-xs font-semibold text-gray-700 mb-1">Catatan</label>
                 <input type="text" name="notes" id="notes" value="{{ old('notes') }}" maxlength="1000" placeholder="Nomor nota / keterangan tambahan" class="w-full text-sm rounded-xl border-gray-300 py-2 px-3 focus:ring-brand-800 focus:border-brand-800">
             </div>
-            <div class="lg:col-span-4 flex justify-end">
+            <div class="lg:col-span-2">
+                <label for="proof_photo" class="block text-xs font-semibold text-gray-700 mb-1">Foto Bukti (Opsional)</label>
+                <input type="file" name="proof_photo" id="proof_photo" accept="image/jpeg,image/png,image/webp"
+                       class="block w-full text-xs text-gray-600 border border-gray-300 rounded-xl bg-white file:mr-3 file:py-2 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100">
+                <p class="text-[11px] text-gray-500 mt-1">Maksimal 5 MB per foto, format JPG, PNG, atau WebP.</p>
+            </div>
+            <div class="lg:col-span-2 flex items-end justify-end">
                 <button type="submit" class="inline-flex items-center px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold shadow-sm transition">
                     <i class="fa-solid fa-save mr-2"></i> Simpan Pengeluaran
                 </button>
@@ -242,25 +248,36 @@
                                     @endif
                                 </td>
                                 <td class="py-3 px-3 text-center">
-                                    @if(! $expense->isVoided() && $expense->bisyarahPayment)
-                                        <a href="{{ route('admin.bisyarah', ['period' => sprintf('%04d-%02d', $expense->bisyarahPayment->period_year, $expense->bisyarahPayment->period_month)]) }}#guru-{{ $expense->bisyarahPayment->teacher_id }}"
-                                           title="Kas keluar ini berasal dari modul Bisyarah. Ubah atau batalkan lewat halaman Bisyarah Bulanan."
-                                           class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-semibold border border-violet-200 transition">
-                                            <i class="fa-solid fa-chalkboard-user mr-1"></i> Bisyarah
-                                        </a>
-                                    @elseif(! $expense->isVoided())
-                                        <form action="{{ route('admin.expenses.void', $expense) }}" method="POST" class="inline"
-                                              onsubmit="const reason = prompt('Alasan pembatalan {{ $expense->expense_code }}:'); if (!reason || !reason.trim()) { return false; } this.void_reason.value = reason.trim(); return true;">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="void_reason" value="">
-                                            <button type="submit" class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-rose-50 text-gray-600 hover:text-rose-700 text-[11px] font-semibold border border-gray-200 transition">
-                                                <i class="fa-solid fa-ban mr-1"></i> Batalkan
-                                            </button>
-                                        </form>
-                                    @else
-                                        <span class="text-[10px] text-gray-400">-</span>
-                                    @endif
+                                    <div class="inline-flex items-center gap-1.5">
+                                        @if($expense->proof_photo_path)
+                                            <a href="{{ route('admin.photos.show', ['type' => 'expense', 'id' => $expense->id]) }}" target="_blank" rel="noopener"
+                                               title="Lihat foto bukti pengeluaran"
+                                               class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold border border-sky-200 transition">
+                                                <i class="fa-solid fa-image mr-1"></i> Foto
+                                            </a>
+                                        @endif
+                                        @if(! $expense->isVoided() && $expense->bisyarahPayment)
+                                            <a href="{{ route('admin.bisyarah', ['period' => sprintf('%04d-%02d', $expense->bisyarahPayment->period_year, $expense->bisyarahPayment->period_month)]) }}#guru-{{ $expense->bisyarahPayment->teacher_id }}"
+                                               title="Kas keluar ini berasal dari modul Bisyarah. Ubah atau batalkan lewat halaman Bisyarah Bulanan."
+                                               class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-semibold border border-violet-200 transition">
+                                                <i class="fa-solid fa-chalkboard-user mr-1"></i> Bisyarah
+                                            </a>
+                                        @elseif(! $expense->isVoided())
+                                            <form action="{{ route('admin.expenses.void', $expense) }}" method="POST" class="inline"
+                                                  onsubmit="const reason = prompt('Alasan pembatalan {{ $expense->expense_code }}:'); if (!reason || !reason.trim()) { return false; } this.void_reason.value = reason.trim(); return true;">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="void_reason" value="">
+                                                <button type="submit" class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-rose-50 text-gray-600 hover:text-rose-700 text-[11px] font-semibold border border-gray-200 transition">
+                                                    <i class="fa-solid fa-ban mr-1"></i> Batalkan
+                                                </button>
+                                            </form>
+                                        @else
+                                            @unless($expense->proof_photo_path)
+                                                <span class="text-[10px] text-gray-400">-</span>
+                                            @endunless
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

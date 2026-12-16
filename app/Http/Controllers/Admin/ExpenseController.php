@@ -7,6 +7,7 @@ use App\Enums\TransferChannel;
 use App\Models\Expense;
 use App\Services\ActivityLogService;
 use App\Services\BookClosingService;
+use App\Services\TransactionPhotoService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -99,7 +100,7 @@ class ExpenseController
     /**
      * Simpan pengeluaran operasional baru.
      */
-    public function store(Request $request, BookClosingService $bookClosing)
+    public function store(Request $request, BookClosingService $bookClosing, TransactionPhotoService $photos)
     {
         $data = $request->validate([
             'category' => ['required', Rule::enum(ExpenseCategory::class)],
@@ -111,6 +112,7 @@ class ExpenseController
             'transfer_channel_other' => ['required_if:transfer_channel,'.TransferChannel::Lainnya->value, 'nullable', 'string', 'max:50'],
             'recipient' => ['nullable', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'proof_photo' => TransactionPhotoService::rules(),
         ], [
             'category.required' => 'Kategori pengeluaran wajib dipilih.',
             'description.required' => 'Uraian pengeluaran wajib diisi.',
@@ -121,7 +123,7 @@ class ExpenseController
             'transfer_channel.required_if' => 'Pilih lewat mana transfernya: bank atau dompet digital.',
             'transfer_channel.Illuminate\Validation\Rules\Enum' => 'Saluran transfer tidak dikenali.',
             'transfer_channel_other.required_if' => 'Tuliskan nama bank atau dompet digital lainnya.',
-        ], [
+        ] + TransactionPhotoService::messages(), [
             'category' => 'kategori',
             'description' => 'uraian',
             'amount' => 'nominal',
@@ -131,6 +133,7 @@ class ExpenseController
             'transfer_channel_other' => 'nama saluran lainnya',
             'recipient' => 'penerima',
             'notes' => 'catatan',
+            'proof_photo' => 'foto bukti',
         ]);
 
         $bookClosing->assertOpen($data['expense_date'], 'pengeluaran');
@@ -138,12 +141,23 @@ class ExpenseController
         $data['transfer_channel'] = $data['payment_method'] === 'transfer'
             ? TransferChannel::resolveName($data['transfer_channel'] ?? null, $data['transfer_channel_other'] ?? null)
             : null;
-        unset($data['transfer_channel_other']);
+        unset($data['transfer_channel_other'], $data['proof_photo']);
+
+        $proofPhotoPath = $request->hasFile('proof_photo')
+            ? $photos->store($request->file('proof_photo'), 'expenses')
+            : null;
+        $data['proof_photo_path'] = $proofPhotoPath;
 
         $data['expense_code'] = Expense::generateCode();
         $data['recorded_by'] = auth()->id();
 
-        $expense = Expense::create($data);
+        try {
+            $expense = Expense::create($data);
+        } catch (\Throwable $exception) {
+            $photos->delete($proofPhotoPath);
+
+            throw $exception;
+        }
 
         ActivityLogService::expenseRecorded($expense, auth()->id());
 

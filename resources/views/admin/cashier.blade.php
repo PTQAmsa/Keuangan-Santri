@@ -120,7 +120,7 @@
                     <p class="font-semibold text-gray-800">Santri ini tidak memiliki tagihan aktif yang belum lunas.</p>
                 </div>
             @else
-                <form action="{{ route('admin.cashier.store') }}" method="POST" class="space-y-5">
+                <form action="{{ route('admin.cashier.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                     @csrf
 
                     <!-- Pilih Tagihan -->
@@ -183,6 +183,16 @@
                         <input type="text" name="notes" id="notes" value="{{ old('notes') }}"
                                placeholder="Contoh: Transfer BSI an Bambang / Pembayaran Cicil 1"
                                class="w-full text-sm rounded-xl border-gray-300 py-2 px-3 focus:ring-brand-800 focus:border-brand-800">
+                    </div>
+
+                    <!-- Foto Bukti Pembayaran -->
+                    <div>
+                        <label for="proof_photo" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Foto Bukti Pembayaran (Opsional)
+                        </label>
+                        <input type="file" name="proof_photo" id="proof_photo" accept="image/jpeg,image/png,image/webp"
+                               class="block w-full text-sm text-gray-600 border border-gray-300 rounded-xl bg-white file:mr-3 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100">
+                        <p class="text-[11px] text-gray-500 mt-1">Opsional. Maksimal 5 MB per foto, format JPG, PNG, atau WebP.</p>
                     </div>
 
                     <div class="pt-3">
